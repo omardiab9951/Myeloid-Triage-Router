@@ -120,7 +120,7 @@ project/
   src/
     config.py  data.py  features.py  models.py  conformal.py  router.py  evaluate.py
   results/
-    models/  tables/  figures/  predictions/
+    models/  tables/  predictions/
   app/
     streamlit_app.py
   report/
@@ -424,7 +424,7 @@ for ax, c in zip(axes.ravel(), num):
     if c in ["WBC", "PLT"]:
         ax.set_xscale("log")              # heavy right tail: use log axis
 axes[0, 0].legend()
-plt.tight_layout(); plt.savefig("results/figures/eda_distributions.png", dpi=150)
+plt.tight_layout(); plt.show()
 
 fig, axes = plt.subplots(3, 4, figsize=(18, 11))
 for ax, c in zip(axes.ravel(), num):
@@ -432,7 +432,7 @@ for ax, c in zip(axes.ravel(), num):
                 palette=palette, ax=ax, showfliers=True)
     if c in ["WBC", "PLT"]:
         ax.set_yscale("log")
-plt.tight_layout(); plt.savefig("results/figures/eda_boxplots.png", dpi=150)
+plt.tight_layout(); plt.show()
 ```
 
 **How to read them:**
@@ -475,7 +475,7 @@ for ax, (title, df) in zip(axes, [("All", train_df)] +
     sns.heatmap(df[num].corr(method="spearman"), vmin=-1, vmax=1, cmap="coolwarm",
                 center=0, ax=ax, annot=False, square=True)
     ax.set_title(title)
-plt.tight_layout(); plt.savefig("results/figures/eda_corr.png", dpi=150)
+plt.tight_layout(); plt.show()
 ```
 
 *Why Spearman:* it ignores extreme values and curved relationships. Expect `Hgb`, `Hct` and `MCH`/`MCV` to correlate strongly, and `NEUTRO%` and `LYMPH%` to be negatively correlated. Highly correlated features are fine for trees, but they make Logistic Regression coefficients unstable (it is why we regularize).
@@ -509,6 +509,7 @@ display(sep)
 print(train_df.groupby("label")["Age"].describe().round(1))
 print(pd.crosstab(train_df["label"], train_df["Gender"], normalize="index").round(3))
 sns.boxplot(data=train_df, x="label", y="Age", order=LABELS, palette=palette)
+plt.show()
 ```
 
 In our inspection, NEG patients had more females (about 56%) and the MN class was older (median age 77, versus 65 for CML and 72 for NEG). If the classes differ in age and sex, a model could pick up demographics. This is why `Age`/`Gender` are **excluded** from the main model and only used in an ablation.
@@ -522,6 +523,7 @@ print(mn.groupby("subcat")[["WBC", "Hgb", "PLT", "LYMPH%", "NEUTRO%"]].median().
 sns.boxplot(data=pd.concat([mn, train_df[train_df.label == "NEG"].assign(subcat="NEG")]),
             x="subcat", y="Hgb")
 plt.xticks(rotation=30)
+plt.show()
 ```
 
 *Why:* sub-types such as **Clonal Hematopoiesis** probably look the most like NEG, so they are the ones most likely to be wrongly deferred. This prepares the error analysis in Phase 10.
@@ -541,7 +543,7 @@ for lab in LABELS:
     m = (train_df.label == lab).values
     plt.scatter(Z[m, 0], Z[m, 1], s=6, alpha=.4, c=palette[lab], label=lab)
 plt.legend(); plt.title("PCA of CBC11 (training set)")
-plt.savefig("results/figures/eda_pca.png", dpi=150)
+plt.show()
 ```
 
 *How to read:* separate clouds mean the classes are easy to separate; overlapping clouds mean hard. Report the explained variance (`pca.explained_variance_ratio_`).
@@ -578,7 +580,7 @@ Use this template in your notebook's last cell:
 9. Three things that worry us about the data: ...
 ```
 
-**Done when:** the 6 figures and 3 tables are saved in `results/` and the findings page is written.
+**Done when:** the 6 figures display in their notebook cells, the 3 tables are saved in `results/tables/`, and the findings page is written.
 
 ---
 
@@ -1307,7 +1309,7 @@ lgb = search.best_estimator_.named_steps["clf"]
 sample = Xcal[FS].sample(800, random_state=SEED)
 sv = shap.TreeExplainer(lgb).shap_values(sample)
 sv_NEG = sv[2] if isinstance(sv, list) else sv[:, :, 2]     # class order CML, MN, NEG
-shap.summary_plot(sv_NEG, sample, show=False)
+shap.summary_plot(sv_NEG, sample)
 ```
 
 - **MLP:** permutation importance only.
@@ -1327,7 +1329,7 @@ display(tab.sort_values("deferral_rate", ascending=False))
 
 *Expect:* Clonal Hematopoiesis and some MDS cases to be deferred more. Small groups (about 39 Clonal Hematopoiesis patients in the test set) have very wide uncertainty: say so. Also look at **which features** the missed patients have (median WBC, Hgb) compared with the caught ones. This is your "why do we miss them?" slide.
 
-### M.8 Figures to produce (all saved to `results/figures/`)
+### M.8 Figures to produce (all displayed inline in the notebook cells)
 
 1. ROC curves of the 3 models (E1), with the 95% and 99% sensitivity lines.
 2. Calibration (reliability) curves for the 3 models.
@@ -1340,7 +1342,7 @@ display(tab.sort_values("deferral_rate", ascending=False))
 9. Error analysis: deferral rate per sub-type.
 10. E4: deferred share of CML Follow-up per model.
 
-**Done when:** `comparison_master.csv`, the paired differences, the baseline table and the 10 figures exist, and you wrote the decision rule's outcome.
+**Done when:** `comparison_master.csv`, the paired differences, the baseline table exist, the 10 figures display in their notebook cells,, and you wrote the decision rule's outcome.
 
 ---
 
@@ -1539,7 +1541,7 @@ Everyone: same `config.py`, same `split.json`, same folder structure. Commit oft
 
 **Day 5: Product and writing**
 - C: Streamlit app (Part N).
-- A + B: report (Part O), using the saved tables and figures.
+- A + B: report (Part O), using the saved tables and the figures from the notebook outputs.
 - All: slides, then a full rehearsal with a timer.
 - *Final checks:* Part Q checklist; the app starts from a clean clone; no test-set number was produced before Day 4.
 
@@ -1611,7 +1613,7 @@ Everyone: same `config.py`, same `split.json`, same folder structure. Commit oft
 - [ ] `real_clean.csv`, `synthetic_clean.csv`, `split.json`
 - [ ] Notebooks 01 to 08 run from top to bottom without errors
 - [ ] `results/tables/`: EDA summary, feature separation, audit, feature ablation, master comparison, baselines, E4
-- [ ] `results/figures/`: all 10 comparison figures + the EDA figures
+- [ ] All 10 comparison figures + the EDA figures display inline in the notebooks
 - [ ] The trained models (`results/models/*.joblib`) and prediction files
 - [ ] The Streamlit app, working
 - [ ] The report with the full limitations section
