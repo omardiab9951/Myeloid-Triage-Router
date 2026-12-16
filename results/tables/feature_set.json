@@ -1,0 +1,27 @@
+{
+  "name": "FS_ENG",
+  "columns": [
+    "Hgb",
+    "Hct",
+    "MCV",
+    "MCH",
+    "RDW%",
+    "PLT",
+    "WBC",
+    "NEUTRO%",
+    "LYMPH%",
+    "MONO%",
+    "EOSINO%",
+    "ANC",
+    "ALC",
+    "AMC",
+    "AEC",
+    "NLR",
+    "RBC_est",
+    "Mentzer",
+    "MCHC",
+    "logWBC",
+    "logPLT",
+    "WBC_PLT_ratio"
+  ]
+}

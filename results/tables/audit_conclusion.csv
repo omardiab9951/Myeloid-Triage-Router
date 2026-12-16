@@ -1,0 +1,8 @@
+check,result,risk,recommended_action
+CBC baseline: positive vs NEG,AUROC 0.996 ± 0.001,high,Audit how labels and CBC fields were created; compare with simple clinical rules.
+Feature-group ablation,Best group alone AUROC 0.982,high,Inspect the strongest groups and confirm they are available at prediction time.
+LYMPH% alone,AUROC 0.945 ± 0.006,high,"Check class-wise distributions, rounding, and possible source-specific patterns."
+EOSINO% missing flag,AUROC 0.508 ± 0.003,low,Keep missingness out of features unless its collection process is understood.
+Four-component differential sum,AUROC 0.737 ± 0.008,low,Review component completeness and class-specific sum distributions.
+Value fingerprints,4 narrow-range/rounding flags,medium,"Ask the data source about analyzer, rounding, and synthetic-generation conventions."
+Real vs synthetic positives,AUROC 0.998 ± 0.000,high,Do not treat synthetic-positive training as interchangeable until source differences are understood.
