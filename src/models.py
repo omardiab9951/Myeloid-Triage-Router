@@ -3,12 +3,13 @@ from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
 from config import SEED
+from features import add_features
 
 
-def make_pipeline(name):
+def make_pipeline(name, add_engineered=False):
     """Build an untrained preprocessing and classifier pipeline."""
     models = {
         "lr": (LogisticRegression(max_iter=3000, random_state=SEED), True),
@@ -19,7 +20,11 @@ def make_pipeline(name):
         raise ValueError(f"Unknown model {name!r}; choose one of {tuple(models)}.")
 
     model, scale = models[name]
-    steps = [("imputer", SimpleImputer(strategy="median"))]
+    imputer = SimpleImputer(strategy="median")
+    steps = [("imputer", imputer)]
+    if add_engineered:
+        imputer.set_output(transform="pandas")
+        steps.append(("features", FunctionTransformer(add_features, validate=False)))
     if scale:
         steps.append(("scaler", StandardScaler()))
     steps.append(("model", model))
