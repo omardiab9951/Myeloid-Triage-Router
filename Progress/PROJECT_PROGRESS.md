@@ -1,6 +1,6 @@
 # Cost-Safe Molecular Test Router: Project Progress
 
-**Last updated:** 16 December 2026
+**Last updated:** 18 December 2026
 
 ## 1. The project in short
 
@@ -16,8 +16,8 @@ For a patient already referred for molecular testing, our system reads the blood
 | EDA | Done | `notebooks/03_eda.ipynb` |
 | Shortcut audit | Done | `notebooks/04_shortcut_audit.ipynb` |
 | Feature engineering + preprocessing | Done | `notebooks/05_features_preprocessing.ipynb` |
-| Save final datasets to `data/final/` | **In progress** (prompt written, result not confirmed yet) | `notebooks/05_features_preprocessing.ipynb` |
-| Safety threshold + router | To do | `src/conformal.py`, `src/router.py` |
+| Save final datasets to `data/final/` | Done | `notebooks/05_features_preprocessing.ipynb` |
+| Safety threshold + router | Done (tested on synthetic scores) | `src/conformal.py`, `src/router.py` |
 | Train and tune LR, LightGBM, MLP | To do | `notebooks/06_models_E1.ipynb` |
 | Experiments E2, E3, E4 | To do | `notebooks/07_experiments_E2_E3_E4.ipynb` |
 | Model comparison and evaluation | To do | `notebooks/08_comparison_and_figures.ipynb` |
@@ -84,6 +84,15 @@ We checked whether the classes are suspiciously easy to separate.
 - **Result: 22 features** (11 original + 11 engineered), saved in `results/tables/feature_set.json`.
 - Age and Gender were tested but stay out of the main model.
 - Pipelines: median imputation for all 3 models, plus scaling for LR and MLP.
+- Hardening updates:
+  - Added lower-bound clipping guards in `src/features.py` before divisions (`MCV`, `RBC_est`, `Hct`, `PLT`) and `log1p` (`WBC`, `PLT`) so edge-case inputs cannot produce `inf`/`NaN` silently.
+  - Added optional `add_engineered=False` in `src/models.py` (`make_pipeline`) so new training/app pipelines can impute missing `EOSINO%` before computing derived features (`AEC` stays consistent with `WBC`) without breaking `05_features_preprocessing.ipynb`.
+- Confirmed `data/final/` contains `train.csv` (6,476), `cal.csv` (2,159), and `test.csv` (2,159) with 22 features, matching `split.json`.
+
+### Step 7: Safety threshold and router
+- Implemented `src/conformal.py`: `conformal_threshold`, `conformal_rule`, and `can_defer` (applies the CML safety check to **all** patients, and blocks all deferral when `t is None`).
+- Implemented `src/router.py`: `class_shares`, `assumed_shares`, `prior_shift`, `route` (unadjusted scores for safety, prior-shifted scores for cost), and `budget` (shares, cost, savings, missed cases per 1,000, break-even `C_miss`).
+- Verified both modules on synthetic test scores (all checks passed).
 
 ## 4. Decisions we made
 
@@ -106,7 +115,7 @@ We checked whether the classes are suspiciously easy to separate.
 
 ## 6. Fixes still to do
 
-- [ ] Apply the CML safety check to **all** patients, not only those with a high `p_CML`.
+- [x] Apply the CML safety check to **all** patients, not only those with a high `p_CML`.
 - [ ] Rerun the full router for each prevalence, cost and price setting, because sensitivity and specificity can change.
 - [ ] State the "same CML / non-CML mix" assumption for the missed-case limit and add a stress test.
 - [ ] Choose the winning model on training out-of-fold predictions, not on the test set.
@@ -117,10 +126,9 @@ We checked whether the classes are suspiciously easy to separate.
 
 ## 7. Next steps
 
-1. Confirm `data/final/` has `train.csv`, `cal.csv` and `test.csv`.
-2. Write `conformal.py` and `router.py` and test them on fake scores.
-3. Train and tune LR, LightGBM and MLP.
-4. Calibrate the probabilities and set the safety threshold.
-5. Run the experiments and compare the models.
-6. Build the Streamlit app.
-7. Write the report and slides.
+1. Complete `models.py` (`tune`, `calibrate`), `evaluate.py`, and `run.py`.
+2. Train and tune LR, LightGBM, and MLP (E1).
+3. Calibrate the probabilities and compute the safety thresholds on `cal.csv`.
+4. Run experiments E2, E3, E4 and compare the models.
+5. Build the Streamlit app.
+6. Write the report and slides.
