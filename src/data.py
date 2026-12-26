@@ -14,7 +14,7 @@ def load_real(path=RAW_DATA_PATH):
     for sheet, label, source in sheets:
         df = pd.read_excel(path, sheet_name=sheet)
         table = df[DEMOG + CBC11].copy()
-        table["Gender"] = table["Gender"].replace({"Male": 1, "Female": 0})
+        table["Gender"] = table["Gender"].map({"Male": 1, "Female": 0})
         table["label"] = label
         table["source"] = source
         subcat = "Myeloid Neoplasm Sub-Category"

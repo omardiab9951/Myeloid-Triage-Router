@@ -24,6 +24,8 @@ def conformal_rule(P_cal, y_cal, alpha, alpha_cml=0.05):
         t_cml = None
     else:
         t_cml = conformal_threshold(P_cal[y_cal == "CML", 0], alpha_cml)
+        if t_cml is None:
+            t_cml = 0.0
     return t, t_cml
 
 

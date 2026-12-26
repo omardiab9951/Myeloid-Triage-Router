@@ -9,7 +9,7 @@ def class_shares(y):
     return np.array([(y == label).mean() for label in LABELS], dtype=float)
 
 
-def assumed_shares(p_pos, cml_fraction_of_pos=243 / 4810):
+def assumed_shares(p_pos, cml_fraction_of_pos=146 / 2886):
     
     if not (0.0 <= p_pos <= 1.0):
         raise ValueError(f"p_pos must be between 0 and 1, got {p_pos}.")
@@ -32,10 +32,14 @@ def prior_shift(P, pi_train, pi_new):
         raise ValueError(f"P must have shape (n, 3), got {P.shape}.")
     if np.any(pi_train <= 0):
         raise ValueError("pi_train must contain strictly positive class shares.")
+    if np.any(pi_new < 0) or pi_new.sum() <= 0:
+        raise ValueError("pi_new must be non-negative with a positive sum.")
 
     Q = P * (pi_new / pi_train)
     row_sums = Q.sum(axis=1, keepdims=True)
-    return Q / row_sums
+    fallback = pi_new / pi_new.sum()
+    safe_sums = np.where(row_sums > 0, row_sums, 1.0)
+    return np.where(row_sums > 0, Q / safe_sums, fallback)
 
 
 def route(P, t, t_cml, C_ngs, C_pcr, C_miss, pi_train, pi_new):
