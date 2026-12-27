@@ -6,7 +6,7 @@ This research prototype uses a blood count (CBC) to estimate whether a record be
 
 ## Project map
 
-- `app/` - `backend/main.py` serves predictions; `frontend/streamlit_app.py` is the browser form.
+- `app/` - `backend/main.py` serves the API and static page; `frontend/` contains the HTML, CSS, and JavaScript.
 - `data/final/` - `train.csv` for model fitting, `cal.csv` for thresholds, and `test.csv` for final evaluation.
 - `data/processed/` - cleaned real and synthetic data plus the saved data split.
 - `data/raw/` - source workbook `Elsafty_Reports_of_Myeloid_Neoplasms_2024.xlsx`.
@@ -27,8 +27,7 @@ flowchart TD
     E[cal.csv] --> F[95% and 99% thresholds per model]
     D --> F
     F --> G[FastAPI loads models and their thresholds]
-    H[Browser form] --> I[Streamlit frontend]
-    I --> G
+    H[Browser form at /] --> G
     G --> J[Class probabilities and recommended pathway]
     K[test.csv] --> L[Notebook 08 frozen final evaluation]
     D --> L
@@ -90,13 +89,7 @@ python -m pip install -r requirements.txt
 python -m uvicorn app.backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-In a second PowerShell window, from the project root with the same environment activated:
-
-```powershell
-python -m streamlit run app\frontend\streamlit_app.py --server.address 127.0.0.1 --server.port 8501
-```
-
-Open `http://127.0.0.1:8501`. Stop each app with `Ctrl+C` in its window.
+Open `http://127.0.0.1:8000`. FastAPI serves the HTML, CSS, and JavaScript frontend at `/`, with `/predict`, `/health`, and `/docs` on the same port. Stop the server with `Ctrl+C`.
 
 ## Results and limits
 

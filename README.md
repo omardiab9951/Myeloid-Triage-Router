@@ -16,20 +16,13 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Start the backend in the first PowerShell window:
+Start the app from the repository root:
 
 ```powershell
 python -m uvicorn app.backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Start the frontend in a second PowerShell window:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-python -m streamlit run app\frontend\streamlit_app.py --server.address 127.0.0.1 --server.port 8501
-```
-
-Open [http://127.0.0.1:8501](http://127.0.0.1:8501). The frontend calls the FastAPI backend and does not load model files. It supports LightGBM, Logistic Regression, and MLP, displays probabilities and the routed pathway, and offers three example CBC rows from `train.csv`. The form allows EOSINO% to be omitted. This is a research prototype, not a diagnosis, and is not for CML follow-up patients. The pinned model-stack versions are listed in `requirements.txt`.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). FastAPI serves the plain HTML, CSS, and JavaScript frontend and the prediction API on the same port. It supports LightGBM, Logistic Regression, and MLP, displays probabilities and the routed pathway, and offers three CBC examples. EOSINO% may be omitted. The app is a research prototype, not a diagnosis, and is not for CML follow-up patients. The interactive API documentation is at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
 
 The training script runs the same workflow as the three model notebooks. Each model uses `RandomizedSearchCV` with five-fold stratified CV, negative log-loss, and seed 42, inside five-fold outer CV. The outer loop repeats tuning and calibration using each outer-training fold only. Logistic regression searches all 16 C/class-weight combinations with sigmoid calibration inside the search, so selection optimizes the calibrated log-loss. LightGBM and MLP use the same calibrated-estimator search with six randomized candidates each. Final deployable models use `train.csv` only.
 

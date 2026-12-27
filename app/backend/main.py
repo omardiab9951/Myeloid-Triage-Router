@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from fastapi import FastAPI, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from fastapi.staticfiles import StaticFiles
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SRC_DIR = PROJECT_ROOT / "src"
@@ -27,6 +28,7 @@ ROUTER_ASSUMPTIONS = {
 }
 
 MODEL_NAMES = ("lr", "lgbm", "mlp")
+FRONTEND_DIR = PROJECT_ROOT / "app" / "frontend"
 Positive = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 Percentage = Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)]
 
@@ -118,3 +120,6 @@ def predict(payload: CBCInput, request: Request):
         },
         "assumptions": ROUTER_ASSUMPTIONS,
     }
+
+
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

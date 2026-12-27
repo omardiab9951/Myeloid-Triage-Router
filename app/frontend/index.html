@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F5F8FA">
+  <title>Myeloid Triage Router · CBC report</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="page-header">
+      <div class="brand-mark" aria-hidden="true">CBC</div>
+      <div>
+        <p class="eyebrow">Laboratory decision support · research simulation</p>
+        <h1>Myeloid Triage Router</h1>
+        <p class="subtitle">CBC-based comparison of molecular testing pathways</p>
+      </div>
+    </header>
+
+    <aside class="research-warning" role="note">
+      <span class="warning-icon" aria-hidden="true">!</span>
+      <p><strong>Research prototype.</strong> This is not a diagnosis and is not for patients being followed up for CML. Confirm findings through the appropriate clinical pathway.</p>
+    </aside>
+
+    <div class="workspace">
+      <section class="card input-card" aria-labelledby="input-title">
+        <div class="card-heading">
+          <div>
+            <p class="eyebrow">Patient measurements</p>
+            <h2 id="input-title">Complete blood count</h2>
+          </div>
+          <span class="required-note">* Required</span>
+        </div>
+
+        <div class="example-row" aria-label="Example CBC records">
+          <span class="example-label">Load example</span>
+          <button type="button" class="example-button" data-example="cml">CML</button>
+          <button type="button" class="example-button" data-example="mn">MN</button>
+          <button type="button" class="example-button" data-example="neg">NEG</button>
+        </div>
+
+        <form id="cbc-form" novalidate>
+          <fieldset>
+            <legend>Red cells</legend>
+            <div class="field-grid">
+              <div class="field" data-field="Hgb">
+                <label for="Hgb">Hemoglobin (Hgb) <span>g/dL</span> <b>*</b></label>
+                <input id="Hgb" name="Hgb" type="number" min="0" step="any" value="12.0" required inputmode="decimal" aria-describedby="error-Hgb">
+                <small class="field-error" id="error-Hgb"></small>
+              </div>
+              <div class="field" data-field="Hct">
+                <label for="Hct">Hematocrit (Hct) <span>%</span> <b>*</b></label>
+                <input id="Hct" name="Hct" type="number" min="0" step="any" value="36.0" required inputmode="decimal" aria-describedby="error-Hct">
+                <small class="field-error" id="error-Hct"></small>
+              </div>
+              <div class="field" data-field="MCV">
+                <label for="MCV">Mean corpuscular volume (MCV) <span>fL</span> <b>*</b></label>
+                <input id="MCV" name="MCV" type="number" min="0" step="any" value="80.0" required inputmode="decimal" aria-describedby="error-MCV">
+                <small class="field-error" id="error-MCV"></small>
+              </div>
+              <div class="field" data-field="MCH">
+                <label for="MCH">Mean corpuscular hemoglobin (MCH) <span>pg</span> <b>*</b></label>
+                <input id="MCH" name="MCH" type="number" min="0" step="any" value="28.0" required inputmode="decimal" aria-describedby="error-MCH">
+                <small class="field-error" id="error-MCH"></small>
+              </div>
+              <div class="field" data-field="RDW%">
+                <label for="RDW%">Red cell distribution width (RDW) <span>%</span> <b>*</b></label>
+                <input id="RDW%" name="RDW%" type="number" min="0" max="100" step="any" value="13.0" required inputmode="decimal" aria-describedby="error-RDW">
+                <small class="field-error" id="error-RDW"></small>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Platelets</legend>
+            <div class="field-grid one-column">
+              <div class="field" data-field="PLT">
+                <label for="PLT">Platelet count (PLT) <span>×10⁹/L</span> <b>*</b></label>
+                <input id="PLT" name="PLT" type="number" min="0" step="any" value="250" required inputmode="decimal" aria-describedby="error-PLT">
+                <small class="field-error" id="error-PLT"></small>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>White cells</legend>
+            <div class="field-grid">
+              <div class="field" data-field="WBC">
+                <label for="WBC">White blood cell count (WBC) <span>×10⁹/L</span> <b>*</b></label>
+                <input id="WBC" name="WBC" type="number" min="0" step="any" value="7.0" required inputmode="decimal" aria-describedby="error-WBC">
+                <small class="field-error" id="error-WBC"></small>
+              </div>
+              <div class="field" data-field="NEUTRO%">
+                <label for="NEUTRO%">Neutrophils (NEUTRO) <span>%</span> <b>*</b></label>
+                <input id="NEUTRO%" name="NEUTRO%" type="number" min="0" max="100" step="any" value="60.0" required inputmode="decimal" aria-describedby="error-NEUTRO">
+                <small class="field-error" id="error-NEUTRO"></small>
+              </div>
+              <div class="field" data-field="LYMPH%">
+                <label for="LYMPH%">Lymphocytes (LYMPH) <span>%</span> <b>*</b></label>
+                <input id="LYMPH%" name="LYMPH%" type="number" min="0" max="100" step="any" value="30.0" required inputmode="decimal" aria-describedby="error-LYMPH">
+                <small class="field-error" id="error-LYMPH"></small>
+              </div>
+              <div class="field" data-field="MONO%">
+                <label for="MONO%">Monocytes (MONO) <span>%</span> <b>*</b></label>
+                <input id="MONO%" name="MONO%" type="number" min="0" max="100" step="any" value="7.0" required inputmode="decimal" aria-describedby="error-MONO">
+                <small class="field-error" id="error-MONO"></small>
+              </div>
+              <div class="field" data-field="EOSINO%">
+                <label for="EOSINO%">Eosinophils (EOSINO) <span>% · optional</span></label>
+                <input id="EOSINO%" name="EOSINO%" type="number" min="0" max="100" step="any" value="2.0" inputmode="decimal" aria-describedby="error-EOSINO">
+                <small class="field-error" id="error-EOSINO"></small>
+              </div>
+            </div>
+            <p class="field-hint">Leave EOSINO% blank to use the model’s fitted imputation.</p>
+          </fieldset>
+
+          <div class="model-row">
+            <label for="model">Model</label>
+            <select id="model" name="model">
+              <option value="lgbm" selected>LightGBM</option>
+              <option value="lr">Logistic Regression</option>
+              <option value="mlp">MLP</option>
+            </select>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="predict-button" class="primary-button">Predict pathway</button>
+            <button type="reset" id="reset-button" class="secondary-button">Reset</button>
+          </div>
+          <p id="form-message" class="form-message" role="alert" aria-live="assertive"></p>
+        </form>
+      </section>
+
+      <section class="card result-card" aria-labelledby="result-title" aria-live="polite">
+        <div class="card-heading result-heading">
+          <div>
+            <p class="eyebrow">Decision summary</p>
+            <h2 id="result-title">Recommended pathway</h2>
+          </div>
+          <span class="status-chip" id="result-status">Awaiting CBC</span>
+        </div>
+
+        <div id="result-content" class="result-content">
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">—</div>
+            <h3>No prediction yet</h3>
+            <p>Enter CBC measurements and select <strong>Predict pathway</strong> to view the model result.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="page-footer">
+      <span>Offline research simulation</span>
+      <span>Pathway estimates use stated assumptions</span>
+    </footer>
+  </main>
+</body>
+</html>
