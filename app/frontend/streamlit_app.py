@@ -108,10 +108,19 @@ with st.form("cbc_prediction"):
     submitted = st.form_submit_button("Predict")
 
 if submitted:
-    invalid = [field for field, value in values.items() if value < 0]
-    invalid.extend(field for field in PERCENT_FIELDS if field in values and values[field] > 100)
-    if invalid:
-        st.error("Please correct the highlighted CBC values: measurements must be non-negative and percentages cannot exceed 100.")
+    errors = []
+    zero_fields = [field for field in ("Hgb", "Hct", "MCV", "MCH", "PLT", "WBC") if values[field] == 0]
+    if zero_fields:
+        errors.append(f"{', '.join(zero_fields)} must be greater than 0.")
+    if any(value < 0 for value in values.values()):
+        errors.append("Measurements and percentages cannot be negative.")
+    if any(values[field] > 100 for field in PERCENT_FIELDS if field in values):
+        errors.append("Percentage values cannot exceed 100.")
+    differential = ("NEUTRO%", "LYMPH%", "MONO%", "EOSINO%")
+    if all(field in values for field in differential) and sum(values[field] for field in differential) > 100.5:
+        errors.append("NEUTRO%, LYMPH%, MONO%, and EOSINO% must sum to 100.5 or less.")
+    if errors:
+        st.error("Invalid CBC input: " + " ".join(errors))
     else:
         payload = {**values, "model": MODEL_OPTIONS[model_label]}
         try:

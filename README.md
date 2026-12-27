@@ -2,6 +2,10 @@
 
 This project compares calibrated classifiers for `CML`, `MN`, and `NEG` using only the 11 raw CBC11 inputs from `data/final/train.csv`. `src/models.py` adds 11 row-wise CBC-derived features inside each pipeline. Training and model selection use `train.csv` only; conformal thresholds use `cal.csv`; notebook 08 evaluates the frozen models on `test.csv`.
 
+## Dataset
+
+The project uses the [Elsafty Reports of Myeloid Neoplasms 2024 dataset](https://figshare.com/articles/dataset/Elsafty_Reports_of_Myeloid_Neoplasms_2024/27307665) (Figshare DOI: `10.6084/m9.figshare.27307665.v1`). The official Figshare record does not specify a license; its license metadata field is empty. Do not assume reuse permissions from the repository defaults.
+
 ## Train and run
 
 The saved models and reported results were produced with Python 3.14.4. From the repository root in PowerShell, install the pinned packages:
@@ -21,9 +25,8 @@ python -m uvicorn app.backend.main:app --host 127.0.0.1 --port 8000
 Start the frontend in a second PowerShell window:
 
 ```powershell
-cd C:\Users\o3995\Downloads\ML_SUT_Projects\Group_Project_Idea\Last_Version\Myeloid-Triage-Router
 .\.venv\Scripts\Activate.ps1
-python -m streamlit run app\streamlit_app.py --server.address 127.0.0.1 --server.port 8501
+python -m streamlit run app\frontend\streamlit_app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
 Open [http://127.0.0.1:8501](http://127.0.0.1:8501). The frontend calls the FastAPI backend and does not load model files. It supports LightGBM, Logistic Regression, and MLP, displays probabilities and the routed pathway, and offers three example CBC rows from `train.csv`. The form allows EOSINO% to be omitted. This is a research prototype, not a diagnosis, and is not for CML follow-up patients. The pinned model-stack versions are listed in `requirements.txt`.
@@ -66,7 +69,7 @@ Invoke-RestMethod -Uri http://127.0.0.1:8000/predict -Method Post -ContentType '
 
 ## Frozen experiments and final evaluation
 
-The source notebooks are preserved byte-for-byte under `team/mirna/` and `team/jana/` for contributor credit. Notebook 07 adapts Mirna's experiment/evaluation workflow to the official CBC11 pipelines. E1 uses the original real `train.csv`; E2 adds synthetic CML-new and MN records to real training rows; E3 uses real training negatives plus synthetic positives. E4 is a separate synthetic CML-follow-up stress cohort, not real test evidence. Synthetic rows are never used for calibration or final test evaluation.
+Notebook 07 adapts Mirna's experiment/evaluation workflow to the official CBC11 pipelines. E1 uses the original real `train.csv`; E2 adds synthetic CML-new and MN records to real training rows; E3 uses real training negatives plus synthetic positives. E4 is a separate synthetic CML-follow-up stress cohort, not real test evidence. Synthetic rows are never used for calibration or final test evaluation.
 
 The model, calibration method, parameters, experiment setup, and winner were frozen from `train.csv` only. `cal.csv` was used only to compute each model's 95% and 99% conformal thresholds. The selected E1 model is LightGBM, with train-only nested-CV log-loss 0.070764. Each of the three official model files carries its own thresholds and training class shares. Notebook 08 loads the three E1 files as-is, fits E2/E3 models in memory from frozen choices, and loads `test.csv` once. It does not change the official models or thresholds based on test results. Team members had already viewed test results before this final evaluation, so this is not a blind evaluation.
 

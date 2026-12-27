@@ -6,7 +6,7 @@ This research prototype uses a blood count (CBC) to estimate whether a record be
 
 ## Project map
 
-- `app/` - `backend/main.py` serves predictions; `streamlit_app.py` is the browser form.
+- `app/` - `backend/main.py` serves predictions; `frontend/streamlit_app.py` is the browser form.
 - `data/final/` - `train.csv` for model fitting, `cal.csv` for thresholds, and `test.csv` for final evaluation.
 - `data/processed/` - cleaned real and synthetic data plus the saved data split.
 - `data/raw/` - source workbook `Elsafty_Reports_of_Myeloid_Neoplasms_2024.xlsx`.
@@ -16,7 +16,6 @@ This research prototype uses a blood count (CBC) to estimate whether a record be
 - `results/tables/` - saved model metrics, thresholds, baselines, and analysis tables.
 - `scripts/` - `train_calibrated.py` runs the model training workflow.
 - `src/` - shared data, feature, model, calibration, evaluation, and routing code.
-- `team/` - preserved contributor notebooks under `jana/` and `mirna/`.
 
 ## Flow
 
@@ -94,7 +93,7 @@ python -m uvicorn app.backend.main:app --host 127.0.0.1 --port 8000
 In a second PowerShell window, from the project root with the same environment activated:
 
 ```powershell
-python -m streamlit run app\streamlit_app.py --server.address 127.0.0.1 --server.port 8501
+python -m streamlit run app\frontend\streamlit_app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
 Open `http://127.0.0.1:8501`. Stop each app with `Ctrl+C` in its window.

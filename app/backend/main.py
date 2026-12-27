@@ -7,7 +7,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, Request
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SRC_DIR = PROJECT_ROOT / "src"
@@ -27,25 +27,32 @@ ROUTER_ASSUMPTIONS = {
 }
 
 MODEL_NAMES = ("lr", "lgbm", "mlp")
-NonNegative = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+Positive = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 Percentage = Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)]
 
 
 class CBCInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    Hgb: NonNegative
-    Hct: NonNegative
-    MCV: NonNegative
-    MCH: NonNegative
+    Hgb: Positive
+    Hct: Positive
+    MCV: Positive
+    MCH: Positive
     RDW_percent: Percentage = Field(alias="RDW%")
-    PLT: NonNegative
-    WBC: NonNegative
+    PLT: Positive
+    WBC: Positive
     NEUTRO_percent: Percentage = Field(alias="NEUTRO%")
     LYMPH_percent: Percentage = Field(alias="LYMPH%")
     MONO_percent: Percentage = Field(alias="MONO%")
     EOSINO_percent: Percentage | None = Field(default=None, alias="EOSINO%")
     model: Literal["lr", "lgbm", "mlp"] = "lgbm"
+
+    @model_validator(mode="after")
+    def check_differential_total(self):
+        values = (self.NEUTRO_percent, self.LYMPH_percent, self.MONO_percent, self.EOSINO_percent)
+        if self.EOSINO_percent is not None and sum(values) > 100.5:
+            raise ValueError("NEUTRO%, LYMPH%, MONO%, and EOSINO% must sum to 100.5 or less.")
+        return self
 
 
 @asynccontextmanager
