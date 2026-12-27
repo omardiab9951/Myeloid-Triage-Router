@@ -20,11 +20,10 @@ def make_pipeline(name, add_engineered=False):
         raise ValueError(f"Unknown model {name!r}; choose one of {tuple(models)}.")
 
     model, scale = models[name]
-    imputer = SimpleImputer(strategy="median")
-    steps = [("imputer", imputer)]
+    steps = []
     if add_engineered:
-        imputer.set_output(transform="pandas")
         steps.append(("features", FunctionTransformer(add_features, validate=False)))
+    steps.append(("imputer", SimpleImputer(strategy="median")))
     if scale:
         steps.append(("scaler", StandardScaler()))
     steps.append(("model", model))

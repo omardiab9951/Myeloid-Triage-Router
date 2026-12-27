@@ -1,0 +1,53 @@
+{
+  "exp": "E3",
+  "model": "mlp",
+  "seed": 42,
+  "input_columns": [
+    "Hgb",
+    "Hct",
+    "MCV",
+    "MCH",
+    "RDW%",
+    "PLT",
+    "WBC",
+    "NEUTRO%",
+    "LYMPH%",
+    "MONO%",
+    "EOSINO%"
+  ],
+  "add_engineered": true,
+  "best_params": {
+    "estimator__model__activation": "relu",
+    "estimator__model__alpha": 0.001,
+    "estimator__model__hidden_layer_sizes": [
+      128,
+      64
+    ],
+    "estimator__model__learning_rate_init": 0.003
+  },
+  "calibration_method": "sigmoid",
+  "threshold_source": "data/final/cal.csv",
+  "thr": {
+    "95": {
+      "alpha": 0.05,
+      "alpha_cml": 0.05,
+      "t": 0.029901375094925187,
+      "t_cml": 0.015063243477675509
+    },
+    "99": {
+      "alpha": 0.01,
+      "alpha_cml": 0.05,
+      "t": 0.02957354428991288,
+      "t_cml": 0.015063243477675509
+    }
+  },
+  "pi_train": [
+    0.018212171801487327,
+    0.43694035513735013,
+    0.5448474730611625
+  ],
+  "n_train": 6589,
+  "cal_log_loss": 1.0070694413005177,
+  "model_path": null,
+  "in_memory_only": true
+}

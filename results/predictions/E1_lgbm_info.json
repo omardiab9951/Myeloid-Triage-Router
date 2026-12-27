@@ -1,0 +1,53 @@
+{
+  "exp": "E1",
+  "model": "lgbm",
+  "seed": 42,
+  "input_columns": [
+    "Hgb",
+    "Hct",
+    "MCV",
+    "MCH",
+    "RDW%",
+    "PLT",
+    "WBC",
+    "NEUTRO%",
+    "LYMPH%",
+    "MONO%",
+    "EOSINO%"
+  ],
+  "add_engineered": true,
+  "best_params": {
+    "estimator__model__colsample_bytree": 0.8,
+    "estimator__model__learning_rate": 0.1,
+    "estimator__model__max_depth": 6,
+    "estimator__model__min_child_samples": 40,
+    "estimator__model__n_estimators": 350,
+    "estimator__model__n_jobs": 1,
+    "estimator__model__num_leaves": 63,
+    "estimator__model__reg_lambda": 0.0
+  },
+  "calibration_method": "sigmoid",
+  "threshold_source": "data/final/cal.csv",
+  "thr": {
+    "95": {
+      "alpha": 0.05,
+      "alpha_cml": 0.05,
+      "t": 0.6781496117541526,
+      "t_cml": 0.4579123665002731
+    },
+    "99": {
+      "alpha": 0.01,
+      "alpha_cml": 0.05,
+      "t": 0.15093720590151827,
+      "t_cml": 0.4579123665002731
+    }
+  },
+  "pi_train": [
+    0.022544780728844967,
+    0.423100679431748,
+    0.5543545398394071
+  ],
+  "n_train": 6476,
+  "cal_log_loss": 0.07194640519553241,
+  "model_path": "C:\\Users\\o3995\\Downloads\\ML_SUT_Projects\\Group_Project_Idea\\Last_Version\\Myeloid-Triage-Router\\models\\lgbm_calibrated.joblib"
+}

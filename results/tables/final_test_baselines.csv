@@ -1,0 +1,3 @@
+strategy,deferred_share,sensitivity_overall,sensitivity_CML,sensitivity_MN,specificity,missed_cases,missed_per_1000_test_mix
+NGS for everyone,0.0,1.0,1.0,1.0,0.0,0,0.0
+Clinician CBC rule,0.09263547938860583,0.8804573804573804,1.0,0.8741794310722101,0.07101086048454469,115,53.265400648448356

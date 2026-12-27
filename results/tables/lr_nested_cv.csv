@@ -1,0 +1,2 @@
+model,diagnostic_seconds,outer_cv_log_loss,outer_cv_log_loss_std,final_inner_cv_log_loss,outer_cv_seconds,final_fit_seconds,best_parameters,fold_1,fold_2,fold_3,fold_4,fold_5
+lr,114.94068979999793,0.32218573058647654,0.014471051592580315,0.3205141916831586,247.2586244999984,49.965581100001145,"{""estimator__model__C"": 0.1, ""estimator__model__class_weight"": null}",0.3313449807093775,0.3202869914009901,0.3211220318920607,0.33818578697397195,0.29998178917596496

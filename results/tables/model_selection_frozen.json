@@ -1,0 +1,59 @@
+{
+  "selection_source": "training-only nested outer cross-validation",
+  "selected_model": "lgbm",
+  "calibration_method": "sigmoid",
+  "calibration_cv": 3,
+  "feature_columns": [
+    "Hgb",
+    "Hct",
+    "MCV",
+    "MCH",
+    "RDW%",
+    "PLT",
+    "WBC",
+    "NEUTRO%",
+    "LYMPH%",
+    "MONO%",
+    "EOSINO%"
+  ],
+  "add_engineered": true,
+  "threshold_source": "data/final/cal.csv only",
+  "targets": {
+    "95": 0.05,
+    "99": 0.01
+  },
+  "alpha_cml": 0.05,
+  "best_parameters": {
+    "lgbm": {
+      "estimator__model__colsample_bytree": 0.8,
+      "estimator__model__learning_rate": 0.1,
+      "estimator__model__max_depth": 6,
+      "estimator__model__min_child_samples": 40,
+      "estimator__model__n_estimators": 350,
+      "estimator__model__n_jobs": 1,
+      "estimator__model__num_leaves": 63,
+      "estimator__model__reg_lambda": 0.0
+    },
+    "mlp": {
+      "estimator__model__activation": "relu",
+      "estimator__model__alpha": 0.001,
+      "estimator__model__hidden_layer_sizes": [
+        128,
+        64
+      ],
+      "estimator__model__learning_rate_init": 0.003
+    },
+    "lr": {
+      "estimator__model__C": 0.1,
+      "estimator__model__class_weight": null
+    }
+  },
+  "router_assumptions": {
+    "ngs_usd": 400,
+    "pcr_usd": 50,
+    "fx_egp_per_usd": 50,
+    "positive_prevalence": 0.1,
+    "miss_loss_ngs_multiple": 10
+  },
+  "test_results_viewed_before_final_evaluation": true
+}

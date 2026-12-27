@@ -1,0 +1,47 @@
+{
+  "exp": "E1",
+  "model": "lr",
+  "seed": 42,
+  "input_columns": [
+    "Hgb",
+    "Hct",
+    "MCV",
+    "MCH",
+    "RDW%",
+    "PLT",
+    "WBC",
+    "NEUTRO%",
+    "LYMPH%",
+    "MONO%",
+    "EOSINO%"
+  ],
+  "add_engineered": true,
+  "best_params": {
+    "estimator__model__C": 0.1,
+    "estimator__model__class_weight": null
+  },
+  "calibration_method": "sigmoid",
+  "threshold_source": "data/final/cal.csv",
+  "thr": {
+    "95": {
+      "alpha": 0.05,
+      "alpha_cml": 0.05,
+      "t": 0.3096693663292105,
+      "t_cml": 0.12707807647524136
+    },
+    "99": {
+      "alpha": 0.01,
+      "alpha_cml": 0.05,
+      "t": 0.05406493709711402,
+      "t_cml": 0.12707807647524136
+    }
+  },
+  "pi_train": [
+    0.022544780728844967,
+    0.423100679431748,
+    0.5543545398394071
+  ],
+  "n_train": 6476,
+  "cal_log_loss": 0.3201110399432233,
+  "model_path": "C:\\Users\\o3995\\Downloads\\ML_SUT_Projects\\Group_Project_Idea\\Last_Version\\Myeloid-Triage-Router\\models\\lr_calibrated.joblib"
+}
