@@ -141,7 +141,6 @@ function renderResult(result) {
     </div>`;
   }).join("");
 
-  const assumptions = result.assumptions;
   resultContent.innerHTML = `<div class="pathway-box ${pathway.className}">
       <p class="pathway-label">${pathway.title}</p>
       <h3 class="pathway-name">${pathway.name}</h3>
@@ -150,18 +149,7 @@ function renderResult(result) {
     <div class="prediction-class"><span>Predicted class</span><strong>${result.prediction}</strong></div>
     <h3 class="section-label">Class probabilities</h3>
     ${probabilities}
-    <div class="cost-box">
-      <p class="cost-label">Assumed expected cost</p>
-      <p class="cost-value">EGP ${Number(result.pathway.expected_cost_egp).toLocaleString("en-US", { maximumFractionDigits: 0 })}</p>
-      <dl class="assumption-list">
-        <dt>NGS price</dt><dd>USD ${assumptions.ngs_usd.toLocaleString()}</dd>
-        <dt>PCR price</dt><dd>USD ${assumptions.pcr_usd.toLocaleString()}</dd>
-        <dt>Positive prevalence</dt><dd>${formatPercent(assumptions.positive_prevalence)}</dd>
-        <dt>Missed-case loss</dt><dd>${assumptions.miss_loss_multiple_of_ngs}× NGS price</dd>
-        <dt>Exchange rate</dt><dd>${assumptions.egp_per_usd} EGP / USD</dd>
-      </dl>
-      <p class="assumption-note">${assumptions.label}. These are scenario inputs, not measured local prices or prevalence.</p>
-    </div>`;
+    <p class="research-note">Research prototype. The pathway uses illustrative cost and prevalence assumptions, not real local data. The doctor makes the final decision.</p>`;
 }
 
 form.addEventListener("input", () => {
